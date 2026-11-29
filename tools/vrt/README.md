@@ -45,6 +45,7 @@ VRT_BASE_DIR="$BASE" npm run baseline
 ```
 
 `snapshots/` に8枚(幅ごと)の全画面スクリーンショットと、どの基準から作ったかの記録 `snapshots/baseline.json`(接続先の URL またはディレクトリと、基準の `index.html` の SHA-256)ができます。`.gitignore` で除外してあり、コミットしません。
+スナップショットは、基準の画像が読み込めていないなど、ページが壊れていないことを確かめてから撮ります(同一オリジンのリクエストの失敗や、`naturalWidth` が 0 の画像があれば、スナップショットを撮らずに失敗します)。いったん `snapshots/.pending` に書き、8枚と `baseline.json` がすべてそろって成功したときだけ `snapshots/` に移します。途中で失敗したときは、前のスナップショットと `baseline.json` がそのまま残ります。
 基準が変わらない限り、作り直す必要はありません。**基準を変えたとき(旧版 → 別の PR のビルド結果など)は、必ず作り直します**。作り直さずに `npm test` を実行すると、記録と今の基準の `index.html` のハッシュが食い違い、`visual: スナップショットが、指定された基準から作られたものである` が失敗します(`VRT_BASE_*` を指定したときだけ照合します。基準を指定しない `visual` だけの実行では照合しません)。
 ハッシュが同じなら、基準を取り出し直した別のディレクトリでも通ります(接続先の違いは注記に出るだけです)。
 
@@ -119,18 +120,19 @@ Hugo への移行では、ファイル名(または参照側)を揃える必要�
 
 | テスト | 対象 | 判定内容 |
 |---|---|---|
-| `visual` | 比較対象 | 8つの幅で全画面スクリーンショットを撮り、基準のスナップショットと比べる。差のあるピクセルの割合が `VRT_MAX_DIFF_RATIO` 以下なら合格。画像サイズ(= ページの高さ)が違えば失敗。基準(`VRT_BASE_*`)が指定されているときは、スナップショットを作ったときの基準(`snapshots/baseline.json`)と今の基準の `index.html` のハッシュが同じであることも確かめる |
-| `content` | 基準と比較対象 | (1) `document.body.innerText` が一致(幅360と1440。`VRT_IGNORE_WHITESPACE=1` なら空白をすべて取り除いて比べる)。(2) ギャラリーごとの `figure` の数が一致。(3) `figure` ごとの `figcaption` の文字列(なければ空)が一致。(4) `figure` ごとの「リンク先のパス」と「サムネイルの識別名」が一致。(5) `figure` の外にある `img`(タイトル横のアイコンなど)の識別名が一致。`VRT_EXPECT_FIGURES` を指定したときの扱いは下記 |
+| `visual` | 比較対象 | 8つの幅で全画面スクリーンショットを撮り、基準のスナップショットと比べる。差のあるピクセルの割合が `VRT_MAX_DIFF_RATIO` 以下なら合格。画像サイズ(= ページの高さ)が違えば失敗(`VRT_HEIGHT_TOLERANCE` px 以内なら、幅が同じときに限り、上端から短い方の高さまでの共通の領域で画素を比べる。既定 0)。撮る前後に、同一オリジンのリクエストの失敗や読み込めていない画像(`naturalWidth` が 0)がないことも確かめる。基準(`VRT_BASE_*`)が指定されているときは、スナップショットを作ったときの基準(`snapshots/baseline.json`)と今の基準の `index.html` のハッシュが同じであることも確かめる |
+| `content` | 基準と比較対象 | (1) `document.body.innerText` が一致(幅360と1440。`VRT_IGNORE_WHITESPACE=1` なら空白をすべて取り除いて比べる)。(2) ギャラリーごとの `figure` の数が一致。(3) `figure` ごとの `figcaption` の文字列(なければ空)が一致。(4) `figure` ごとの「リンク先のパス」と「サムネイルの識別名」が一致(サムネイルは `img` の `src`・`currentSrc` と、`<picture>` のすべての `<source>` の `srcset` の全候補が、基準と同じ識別名になること)。(5) `figure` の外にある `img`(タイトル横のアイコンなど)の識別名が一致。`VRT_EXPECT_FIGURES` を指定したときの扱いは下記 |
 | `layout` | 基準と比較対象 | 8つの幅それぞれで、`h1`・`li`・`p`・`figure`・`figure img`・`figcaption` の bounding box(x, y, 幅, 高さ。文書順)を比べ、差が `VRT_BBOX_TOLERANCE`(px)を超えた要素を、セレクタ・順番・基準値・実測値の一覧で出す。個数が違うときも報告する |
 | `lightbox` | 比較対象 | 各ギャラリーで、確認する figure(先頭から `VRT_LIGHTBOX_SAMPLES` 枚。既定 4 枚。加えて最後の1枚と、縦長の画像の最初の1枚は必ず)について、サムネイルのクリック(続く枚数は → キー)でライトボックス(`.pswp.pswp--open`)が開き、表示中の `.pswp__img` に、その図のリンク先の URL が含まれ、キャプションがあれば表示され、**表示上の縦横比がその画像の実寸(`naturalWidth` / `naturalHeight`)の縦横比と `VRT_ASPECT_TOLERANCE`(既定 2%)以内で合う**。Esc で閉じる。この間に `console.error` と `pageerror` が0件(下記の除外を除く)。PhotoSwipe v4・v5 のどちらでも動くよう、共通のクラス名(`.pswp`・`.pswp--open`・`.pswp__img`)だけに頼る。縦横比の食い違いは、残りの確認を続けたうえで全件を一覧にして失敗にする。開くアニメーションの途中の値を拾わないよう、表示サイズが2回続けて同じになったときの値で判定する |
-| `links` | 比較対象 | (1) ページの読み込み中(スクロールによる遅延読み込みを含む)に、同一オリジンのリクエストが 4xx・5xx や通信失敗になっていない。(2) `a[href]`・`img[src]`・`link[href]`・`script[src]`(と `img` の実際の `currentSrc`)のうち同一オリジンのものが、すべて 200 を返す。(3) `link[rel=manifest]` の manifest を読み、`icons` のうち同一オリジンのものがすべて 200 を返す(`VRT_EXPECT_MANIFEST=absent` ならこの検査は行わない)。外部ドメインへのリンクは検査しない |
+| `links` | 比較対象 | (1) ページの読み込み中(スクロールによる遅延読み込みを含む)に、同一オリジンのリクエストが 4xx・5xx や通信失敗になっていない。(2) `a[href]`・`img[src]`・`img` と `<source>` の `srcset` の全候補(ブラウザが選ばなかった形式や `2x` の候補も含む)・`link[href]`・`script[src]`(と `img` の実際の `currentSrc`)のうち同一オリジンのものが、すべて 200 を返す。(3) `link[rel=manifest]` の manifest を読み、`icons` のうち同一オリジンのものがすべて 200 を返す(`VRT_EXPECT_MANIFEST=absent` ならこの検査は行わない)。外部ドメインへのリンクは検査しない |
 | `head` | 基準と比較対象(一部は比較対象のみ) | (1) 既定では、基準と比較対象の head の要約を突き合わせ、差を一覧で出す。(2) 期待値(下記の環境変数)を指定したときは、それを満たす。(3) head から参照される同一オリジンの URL が、常にすべて 200 を返す。詳細は下記 |
 
 ### 画像の対応(content の (4)(5))
 
 - **リンク先**: `figure` 内の `a` の `href` を絶対 URL にしたパス(オリジンを除く)。相対(`data/…`)でもルートからの絶対(`/data/…`)でも、同じパスなら差ではありません。
-- **サムネイルの識別名**: `img` の `src` のファイル名から、拡張子と Hugo の `_hu_<ハッシュ>` を除いたもの(`thumb/01.jpg` → `01`、`01_hu_f05819007d547cb3.webp` → `01`)。ディレクトリは比べません。
-- `figure` の外の `img` も同じ識別名で、文書順の並びを比べます。
+- **サムネイルの識別名**: 「ギャラリーのディレクトリ(`thumb/` は除く)+ ファイル名(拡張子と Hugo の `_hu_<ハッシュ>` を除く)」。`data/vol1/photo/thumb/03.jpg` も `data/vol1/photo/03_hu_abc.avif` も `data/vol1/photo/03` になります。別のギャラリーの同じ番号の画像に差し替えると、識別名が変わって検出されます。
+- **`<picture>` の扱い**: 1つの図につき、`img` の `src` と `currentSrc`、`img` と `<source>` の `srcset` の全候補から識別名を作り、そのすべてが基準の識別名と一致する必要があります。2枚の `<source>` の `srcset` を入れ替えると検出されます。
+- **`figure` の外の `img`** は、ファイル名だけの識別名(拡張子と `_hu_<ハッシュ>` を除く。ディレクトリは含めない)で、文書順の並びを比べます。Hugo への移行でアイコンのディレクトリが変わるためです。
 - 2枚のリンク先を入れ替える、1枚のリンク先を隣の画像にする、タイトル横のアイコンを別の画像に差し替える、といった改変を検出します。
 
 #### `VRT_EXPECT_FIGURES` を指定したとき(figure の数を意図して変える PR)
@@ -172,26 +174,46 @@ head を意図して変える PR は、`VRT_HEAD_COMPARE=0` で突き合わせ�
 
 ## 各PRの受入テストでの使い方
 
-`BASE` は手順2の旧版、`PR1`〜`PR8` は各ブランチを `git worktree add` で取り出し、`hugo build --gc --minify -d <出力先>` でビルドした出力先です。
+PR の呼び名は GitHub の PR 番号です。`BASE` は手順2の旧版、`PR#n` は各ブランチを `git worktree add` で取り出し、`hugo build --gc --minify -d <出力先>` でビルドした出力先です。
 
-| PR(ブランチ) | 基準 | 指定する環境変数 | 通るべきテスト | 差が出てよいテスト |
-|---|---|---|---|---|
-| Hugo への移行(`claude/determined-knuth-ucr137`) | 旧版 `BASE` | なし | すべて(visual・content・layout・lightbox・links・head) | なし。ライトボックスに渡す寸法が実寸になる点は、縦横比の検査が(旧版と違って)通る方向の変化なので問題なし |
-| 画像パイプライン(`claude/pr2-image-pipeline`) | PR1 のビルド結果 | なし | content・lightbox・links・head(サムネイルの識別名はハッシュ付きの `.webp` でも一致する) | `layout`(`img` の `width`/`height` 属性で端数が出る。許容差で吸収するなら `VRT_BBOX_TOLERANCE` を上げる)と `visual`(WebP 化でピクセルが変わる。`VRT_MAX_DIFF_RATIO`・`VRT_PIXEL_THRESHOLD` を上げる)。差は報告し、緩めた値を PR に書く |
-| PhotoSwipe v5(`claude/pr3-photoswipe-v5`) | PR1 のビルド結果 | なし | すべて | なし |
-| モダン CSS(`claude/pr4-modern-css`) | PR1 のビルド結果 | `VRT_IGNORE_WHITESPACE=1`、`VRT_BBOX_TOLERANCE=0.5` | すべて(content は空白を除く、layout は 0.5px。この PR のビルド結果では visual も通った) | CSS の書き直しの内容次第で `visual` に差が出うる。出たら緩めた値を PR に書く |
-| head の整理(`claude/pr5-head-cleanup`) | PR1 のビルド結果 | `VRT_HEAD_COMPARE=0`、`VRT_EXPECT_LANG=en`、`VRT_EXPECT_TITLE='data driven drawing.'`、`VRT_EXPECT_MANIFEST=manifest.webmanifest` | head(期待値と URL の検査)・links・content・layout・lightbox | head の突き合わせ(意図して変えるので無効にする)。この PR のビルド結果では `visual` の幅360だけが差(原因は未調査)で、ほかの幅は通った |
-| 重複の削除(`claude/pr8-dedupe-vol1-work`) | PR1 のビルド結果 | `VRT_EXPECT_FIGURES="5,10,4,23,11,23"` | content・lightbox・links・head | `visual` と `layout`(figure が1枚減り、下の要素がずれる) |
+| PR | ブランチ | 内容 |
+|---|---|---|
+| #1 | `claude/determined-knuth-ucr137` | Hugo への移行 |
+| #2 | `claude/pr2-image-pipeline` | 画像パイプライン(サムネイルを `<picture>` で出す) |
+| #3 | `claude/pr8-dedupe-vol1-work` | 2番目のギャラリーの重複した figure を削除 |
+| #4 | `claude/pr7-vrt` | この道具(サイトの出力は変わらない) |
+| #5 | `claude/pr4-modern-css` | CSS の書き直し |
+| #6 | `claude/pr3-photoswipe-v5` | PhotoSwipe v4 → v5 |
+| #7 | `claude/pr5-head-cleanup` | head の整理 |
+| #8 | `claude/pr6-readme-netlify` | README と Netlify の設定(サイトの出力は変わらない) |
 
-基準が PR1 のビルド結果のときは、手順3を `VRT_BASE_DIR=<PR1 のビルド結果> npm run baseline` で作り直します。
+### 基準の選び方
 
-例(PR5):
+- **#1 だけが、旧版(`BASE`)を基準にします。**
+- **それ以外は、そのPRより前にマージ済みのPRをすべて含んだビルド結果を基準にします。** 各PRが意図して変えるのは自分の差だけなので、基準に直前までの状態を使うと、ほかのPRの差と混ざりません。
+  PR を番号順(#1 → #2 → #3 → #5 → #6 → #7 → #8)にマージして積み重ねるなら、#n の基準は「#n の直前までをマージした状態」のビルド結果です。まだマージしていない PR が基準に入っているときは、基準を #1 のビルド結果にして、下の表の指定をそのまま使います(単独で確認する場合)。
+- 基準を変えたら、手順3の `npm run baseline` を作り直します。
+
+### 各PRの指定
+
+| PR | 指定する環境変数 | 通るべきテスト | 差が出てよいテストと理由 |
+|---|---|---|---|
+| #1 | なし | すべて(visual・content・layout・lightbox・links・head) | なし。ライトボックスに渡す寸法が実寸になるので、縦横比の検査は(旧版と違って)通る |
+| #2 | `VRT_BBOX_TOLERANCE=0.2`、`VRT_HEIGHT_TOLERANCE=1`、`VRT_MAX_DIFF_RATIO=0.02` | すべて(content・lightbox・links・head・layout・visual)。サムネイルの識別名は、ハッシュ付きの `<picture>` の `<source>`(AVIF・WebP)と `img`(JPEG・PNG)のすべてが基準と一致する | 指定なしだと layout(`img` の `width`/`height` 属性で最大 0.14px の端数が出る)と visual(サムネイルの再エンコードと、縦横比が実寸どおりになったことでの高さ 1px の差、幅によって差のある画素 1.5% 以内)が差になる。`VRT_BBOX_TOLERANCE` 以下、`VRT_HEIGHT_TOLERANCE` 以下、`VRT_MAX_DIFF_RATIO` 以下に収めている。緩めた値を PR に書く |
+| #3 | `VRT_EXPECT_FIGURES="5,10,4,23,11,23"` | content・lightbox・links・head | layout と visual(figure が1枚減り、下の要素がずれる) |
+| #5 | `VRT_IGNORE_WHITESPACE=1`、`VRT_BBOX_TOLERANCE=0.5` | すべて(content は空白を除く、layout は 0.5px) | CSS の書き直しの内容次第で visual に差が出うる。出たら緩めた値を PR に書く |
+| #6 | なし | すべて | なし |
+| #7 | `VRT_HEAD_COMPARE=0`、`VRT_EXPECT_LANG=en`、`VRT_EXPECT_TITLE='data driven drawing.'`、`VRT_EXPECT_MANIFEST=manifest.webmanifest` | head(期待値と URL の検査)・links・content・layout・lightbox・visual(#5 をマージしたあとの状態を基準にしたとき) | head の突き合わせ(意図して変えるので無効にする)。**#5 をマージする前の状態(基準が #1 のビルド結果)では、visual の幅360だけが差になる**。原因は、旧CSSの `p { hyphens: auto }` が `lang="en"` になると効き始めること。#5(CSS の書き直し)でこの指定を外して解消済み |
+| #8 | なし | すべて | なし(サイトの出力は #7 までをマージした状態と同一) |
+| 最終状態(全PRをマージした `main`) | 基準は旧版 `BASE`。`VRT_EXPECT_FIGURES="5,10,4,23,11,23"`、`VRT_IGNORE_WHITESPACE=1`、`VRT_HEAD_COMPARE=0`、`VRT_EXPECT_LANG=en`、`VRT_EXPECT_TITLE='data driven drawing.'`、`VRT_EXPECT_MANIFEST=manifest.webmanifest` | content・lightbox・links・head | layout と visual(figure が1枚減り、サムネイルが変わり、CSS も書き直されているため。旧版との見た目の確認は、#1 から #7 までを順に行った結果で代える) |
+
+例(#7。#5 をマージしたあとの状態を基準にする場合):
 
 ```sh
-VRT_BASE_DIR=<PR1 のビルド結果> VRT_TARGET_DIR=<PR5 のビルド結果> \
+VRT_BASE_DIR=<#6 までをマージした状態のビルド結果> npm run baseline
+VRT_BASE_DIR=<#6 までをマージした状態のビルド結果> VRT_TARGET_DIR=<#7 のビルド結果> \
 VRT_HEAD_COMPARE=0 VRT_EXPECT_LANG=en VRT_EXPECT_TITLE='data driven drawing.' \
-VRT_EXPECT_MANIFEST=manifest.webmanifest npm run test:head && \
-VRT_TARGET_DIR=<PR5 のビルド結果> VRT_EXPECT_MANIFEST=manifest.webmanifest npm run test:links
+VRT_EXPECT_MANIFEST=manifest.webmanifest npm test
 ```
 
 ## 環境変数の一覧
@@ -213,6 +235,7 @@ VRT_TARGET_DIR=<PR5 のビルド結果> VRT_EXPECT_MANIFEST=manifest.webmanifest
 | `VRT_IGNORE_WHITESPACE` | `0` | `1` で、`content` の `body.innerText` を、空白(U+00A0 を含む)をすべて取り除いて比べる |
 | `VRT_ASPECT_TOLERANCE` | `0.02` | `lightbox` で許容する、表示上の縦横比と実寸の縦横比の食い違いの割合。`off` で縦横比の検査をしない |
 | `VRT_LIGHTBOX_SAMPLES` | `4` | `lightbox` でギャラリーごとに先頭から確認する枚数。`all` で全枚数(最後の1枚と縦長の最初の1枚は、この値によらず必ず確認する) |
+| `VRT_HEIGHT_TOLERANCE` | `0` | `visual` で許容するページの高さの差(px)。許容内で高さが違うときは、幅が同じなら、上端から短い方の高さまでの共通の領域で画素を比べる(差のある画素の割合は `VRT_MAX_DIFF_RATIO` 以下) |
 | `VRT_HEAD_COMPARE` | `1` | `0` で、`head` の基準との突き合わせを行わない |
 | `VRT_EXPECT_LANG` / `VRT_EXPECT_TITLE` | なし | `head` の `lang`・`title` の期待値 |
 | `VRT_EXPECT_HEAD_PRESENT` / `VRT_EXPECT_HEAD_ABSENT` | なし | head にあるべき・あってはならない要素の CSS セレクタ(`;` 区切り) |

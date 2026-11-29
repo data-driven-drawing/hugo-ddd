@@ -20,7 +20,9 @@ export default defineConfig({
   testDir: './tests',
   testMatch: '**/*.spec.mjs',
   outputDir: './test-results',
-  snapshotDir: './snapshots',
+  // baseline モードは、いったん snapshots/.pending に書き、すべて成功したときだけ snapshots/ に移す(lib/baseline-reporter.mjs)。
+  // 途中で失敗したときに、前のスナップショットと新しいスナップショットが混ざるのを防ぐ
+  snapshotDir: mode === 'baseline' ? './snapshots/.pending' : './snapshots',
   snapshotPathTemplate: '{snapshotDir}/{arg}{ext}',
   // baseline モードでは基準からスナップショットを作り直す。
   // 比較モードでは 'none':スナップショットが無いときに実測値を新しい基準として
@@ -40,7 +42,11 @@ export default defineConfig({
   fullyParallel: true,
   workers: 4,
   retries: 0,
-  reporter: [['list'], ['html', { open: 'never', outputFolder: 'playwright-report' }]],
+  reporter: [
+    ['list'],
+    ['html', { open: 'never', outputFolder: 'playwright-report' }],
+    ...(mode === 'baseline' ? [['./lib/baseline-reporter.mjs']] : []),
+  ],
   use: {
     browserName: 'chromium',
     trace: 'off',

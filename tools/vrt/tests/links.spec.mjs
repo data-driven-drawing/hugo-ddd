@@ -5,7 +5,7 @@ import { openPage } from '../lib/page.mjs';
 
 const CONCURRENCY = 8;
 
-/** a[href] / img[src] / link[href] / script[src] の URL を絶対 URL にして集める(同一オリジンのみ、# 以降は除く)。 */
+/** a[href] / img[src] / img・source の srcset(全候補) / link[href] / script[src] の URL を絶対 URL にして集める(同一オリジンのみ、# 以降は除く)。 */
 function collectUrls(page) {
   return page.evaluate(() => {
     const found = new Map(); // url -> 出どころ(例: "a[href]")
@@ -26,6 +26,11 @@ function collectUrls(page) {
     document.querySelectorAll('img[src]').forEach((el) => add(el.getAttribute('src'), 'img[src]'));
     // <picture> や srcset で実際に選ばれた画像も対象にする
     document.querySelectorAll('img').forEach((el) => add(el.currentSrc, 'img(currentSrc)'));
+    // img と <picture> の source の srcset は、ブラウザが選ばなかった候補(2x や別形式)も含めて全候補を対象にする
+    document.querySelectorAll('img[srcset], source[srcset]').forEach((el) => {
+      for (const cand of el.getAttribute('srcset').split(',')) add(cand.trim().split(/\s+/)[0], `${el.tagName.toLowerCase()}[srcset]`);
+    });
+    document.querySelectorAll('source[src]').forEach((el) => add(el.getAttribute('src'), 'source[src]'));
     document.querySelectorAll('link[href]').forEach((el) => add(el.getAttribute('href'), 'link[href]'));
     document.querySelectorAll('script[src]').forEach((el) => add(el.getAttribute('src'), 'script[src]'));
     return [...found].map(([url, from]) => ({ url, from }));
@@ -66,7 +71,7 @@ test('links: 読み込み中に同一オリジンの 4xx・5xx がない', async
   expect(problems, problems.join('\n')).toEqual([]);
 });
 
-test('links: a[href]・img[src]・link[href]・script[src] がすべて 200 を返す', async ({ browser }) => {
+test('links: a[href]・img[src]・srcset の全候補・link[href]・script[src] がすべて 200 を返す', async ({ browser }) => {
   const { page, context, close } = await openPage(browser, need('target'), { width: 1440 });
   try {
     const items = await collectUrls(page);

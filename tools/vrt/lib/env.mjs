@@ -63,6 +63,11 @@ export const mode = env('VRT_MODE') === 'baseline' ? 'baseline' : 'compare';
 
 export const maxDiffRatio = num('VRT_MAX_DIFF_RATIO', 0.001);
 export const pixelThreshold = num('VRT_PIXEL_THRESHOLD', 0.1);
+/**
+ * visual で、ページの高さ(スクリーンショットの高さ)の差を許容する px。既定 0(1px でも違えば失敗)。
+ * 許容内で高さが違うときは、幅が同じなら、上端から短い方の高さまでの共通の領域で画素を比べる。
+ */
+export const heightTolerance = num('VRT_HEIGHT_TOLERANCE', 0);
 export const bboxTolerance = num('VRT_BBOX_TOLERANCE', 0);
 export const chromiumPath = env('VRT_CHROMIUM_PATH');
 

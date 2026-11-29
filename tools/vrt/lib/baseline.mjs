@@ -7,7 +7,10 @@ import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-export const BASELINE_FILE = path.resolve(here, '../snapshots/baseline.json');
+export const SNAPSHOT_DIR = path.resolve(here, '../snapshots');
+export const BASELINE_FILE = path.join(SNAPSHOT_DIR, 'baseline.json');
+// npm run baseline は、まずここへ書く。すべて成功したときだけ(lib/baseline-reporter.mjs が) snapshots/ に移す
+export const PENDING_DIR = path.join(SNAPSHOT_DIR, '.pending');
 
 /** 基準の識別情報: 接続先(URL またはディレクトリ)と、基準の index.html のハッシュ。 */
 export async function identify(side) {
@@ -21,8 +24,8 @@ export async function identify(side) {
 }
 
 export function writeRecord(record) {
-  fs.mkdirSync(path.dirname(BASELINE_FILE), { recursive: true });
-  fs.writeFileSync(BASELINE_FILE, JSON.stringify({ ...record, recordedAt: new Date().toISOString() }, null, 2) + '\n');
+  fs.mkdirSync(PENDING_DIR, { recursive: true });
+  fs.writeFileSync(path.join(PENDING_DIR, 'baseline.json'), JSON.stringify({ ...record, recordedAt: new Date().toISOString() }, null, 2) + '\n');
 }
 
 export function readRecord() {

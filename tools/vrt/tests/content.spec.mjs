@@ -101,8 +101,10 @@ test('content: figure ごとのリンク先とサムネイルの識別名が基�
     capture(browser, need('base'), 1440),
     capture(browser, need('target'), 1440),
   ]);
-  // リンク先: パス(相対・ルートからの絶対の表記の違いは出ない)。サムネイル: ファイル名から拡張子と _hu_<ハッシュ> を除いた識別名
-  const problems = compareFigures(b, t, (f) => ({ link: f.linkPath, thumb: f.thumbId }), 'リンク先とサムネイル');
+  // リンク先: パス(相対・ルートからの絶対の表記の違いは出ない)。
+  // サムネイル: ギャラリーのディレクトリ(thumb/ を除く)+ ファイル名(拡張子と _hu_<ハッシュ> を除く)。
+  // img の src・currentSrc・srcset と、<picture> のすべての <source> の srcset の全候補が、同じ1つの識別名になること
+  const problems = compareFigures(b, t, (f) => ({ link: f.linkPath, thumb: f.thumbIds.length === 1 ? f.thumbIds[0] : f.thumbIds }), 'リンク先とサムネイル');
   expect(problems.length, `${problems.length} 件の食い違い\n${problems.join('\n')}`).toBe(0);
 });
 

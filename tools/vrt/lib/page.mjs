@@ -139,24 +139,51 @@ async function settle(page, { disableAnimations }) {
   await page.waitForLoadState('networkidle', { timeout: 10000 }).catch(() => {});
 }
 
-/** 画像の識別名: ファイル名から拡張子と Hugo の `_hu_<ハッシュ>` を除いたもの(例 thumb/01.jpg → 01、01_hu_ab12.webp → 01)。 */
+/** URL(または相対パス)のパス部分。オリジンは除く。 */
+function pathOf(src) {
+  try {
+    return decodeURIComponent(new URL(src, 'http://x/').pathname);
+  } catch {
+    return String(src).split(/[?#]/)[0];
+  }
+}
+
+/** 拡張子と Hugo の `_hu_<ハッシュ>` を除いたファイル名。 */
+const stem = (name) => name.replace(/\.[^.]*$/, '').replace(/_hu_[0-9a-zA-Z]+$/, '');
+
+/**
+ * ギャラリーの画像の識別名: ギャラリーのディレクトリ(`thumb/` は除く)+ ファイル名(拡張子と `_hu_<ハッシュ>` を除く)。
+ * 例: data/vol1/photo/thumb/03.jpg と data/vol1/photo/03_hu_abc.avif は、どちらも data/vol1/photo/03。
+ */
 export function imageId(src) {
   if (!src) return null;
-  let name;
-  try {
-    name = decodeURIComponent(new URL(src, 'http://x/').pathname.split('/').pop() ?? '');
-  } catch {
-    name = String(src).split(/[?#]/)[0].split('/').pop() ?? '';
-  }
-  return name.replace(/\.[^.]*$/, '').replace(/_hu_[0-9a-zA-Z]+$/, '');
+  const parts = pathOf(src).split('/').filter(Boolean);
+  const name = stem(parts.pop() ?? '');
+  return [...parts.filter((d) => d !== 'thumb'), name].join('/');
+}
+
+/** ファイル名だけの識別名(ディレクトリを含まない)。figure の外のアイコンなど、移行でディレクトリが変わる画像に使う。 */
+export function imageName(src) {
+  if (!src) return null;
+  return stem(pathOf(src).split('/').pop() ?? '');
+}
+
+/** srcset の全候補の URL。 */
+export function srcsetUrls(srcset) {
+  return (srcset ?? '')
+    .split(',')
+    .map((c) => c.trim().split(/\s+/)[0])
+    .filter(Boolean);
 }
 
 /**
  * ギャラリー = figure の親要素。文書順にまとめる(ID の重複や data-gallery 属性に依存しない)。
- * 戻り値: [{ figures: [{ index, href, hrefAttr, linkPath, thumb, thumbId, portrait, caption }] }]
+ * 戻り値: [{ figures: [{ index, href, hrefAttr, linkPath, thumb, thumbIds, portrait, caption }] }]
  *   index     文書全体の figure の通し番号(page.locator('figure').nth(index) に使う)
  *   linkPath  リンク先のパス(オリジンを除く。相対・ルートからの絶対の表記の違いは出ない)
- *   thumbId   サムネイルの識別名(imageId)
+ *   thumb     最初の img の src 属性
+ *   thumbIds  サムネイルの識別名(imageId)。img の src・currentSrc・srcset と、<picture> のすべての <source> の srcset の
+ *             全候補から作った、重複のない並び。1枚の図が正しければ要素は1つになる
  *   portrait  サムネイルの実寸が縦長なら true(読み込めていなければ null)
  *   caption   figcaption の文字列(空白を詰めたもの)。figcaption がなければ null
  */
@@ -170,28 +197,43 @@ export async function readGalleries(page) {
       const a = fig.querySelector('a[href]');
       const img = fig.querySelector('img');
       const cap = fig.querySelector('figcaption');
+      const refs = [];
+      for (const el of fig.querySelectorAll('img, source')) {
+        if (el.tagName === 'IMG') {
+          refs.push(el.getAttribute('src'), el.currentSrc);
+        }
+        refs.push(el.getAttribute('srcset'));
+      }
       groups.get(parent).push({
         index,
         href: a ? a.href : null,
         hrefAttr: a ? a.getAttribute('href') : null,
         linkPath: a ? new URL(a.href).pathname + new URL(a.href).search : null,
         thumb: img ? img.getAttribute('src') : null,
+        refs,
         portrait: img && img.naturalWidth > 0 ? img.naturalHeight > img.naturalWidth : null,
         caption: cap ? norm(cap.textContent) : null,
       });
     });
     return [...groups.values()].map((figures) => ({ figures }));
   });
-  for (const g of raw) for (const f of g.figures) f.thumbId = imageId(f.thumb);
+  for (const g of raw) {
+    for (const f of g.figures) {
+      // refs の要素は src / currentSrc(1つの URL)か srcset(カンマ区切りの候補)。どちらも srcset の書き方で読める
+      const ids = f.refs.flatMap((r) => srcsetUrls(r)).map(imageId);
+      f.thumbIds = [...new Set(ids)];
+      delete f.refs;
+    }
+  }
   return raw;
 }
 
-/** figure の外にある img の識別名(文書順)。タイトル横のアイコンなど。 */
+/** figure の外にある img のファイル名だけの識別名(文書順)。タイトル横のアイコンなど。 */
 export async function readOutsideImages(page) {
   const srcs = await page.evaluate(() =>
     [...document.querySelectorAll('img')].filter((img) => !img.closest('figure')).map((img) => img.getAttribute('src'))
   );
-  return srcs.map(imageId);
+  return srcs.map(imageName);
 }
 
 /** 並び a が、並び b から一部を取り除いたもの(順序を保った部分列)かどうか。 */
@@ -251,4 +293,27 @@ export function readHead(page) {
       href: l.getAttribute('href'),
     })),
   }));
+}
+
+/**
+ * スクリーンショットを撮る前の健全性の検査。壊れたページ(画像が読み込めていない、同一オリジンのリクエストが失敗している)を
+ * スナップショットとして保存したり、比較したりしないために使う。問題があれば Error を投げる。
+ */
+export async function assertHealthy(page, tracker) {
+  const broken = await page.evaluate(() =>
+    [...document.images]
+      .filter((img) => (img.currentSrc || img.getAttribute('src')) && !(img.complete && img.naturalWidth > 0))
+      .map((img) => img.currentSrc || img.getAttribute('src'))
+  );
+  const problems = [
+    ...tracker.badResponses.map((r) => `HTTP ${r.status}  ${r.url}`),
+    ...tracker.failedRequests.map((r) => `リクエスト失敗(${r.failure})  ${r.url}`),
+    ...broken.map((u) => `画像を読み込めていない(naturalWidth が 0)  ${u}`),
+  ];
+  if (problems.length) {
+    throw new Error(
+      `ページが正常に読み込めていないため、スクリーンショットを撮りません(スナップショットも書きません)。${problems.length} 件\n` +
+        [...new Set(problems)].slice(0, 30).join('\n')
+    );
+  }
 }
