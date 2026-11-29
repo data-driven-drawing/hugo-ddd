@@ -1,21 +1,13 @@
 {{- /*
   1ギャラリー分のセクション。
   引数: key (data/galleries.yaml のキー), gallery (そのギャラリーの定義)
+  id は同居している PhotoSwipe の初期化スクリプトが参照する(整理は別PR)。
 */ -}}
-{{- $key := .key -}}
-{{- $gallery := .gallery -}}
-<div class="m-all t-all d-all column"><div class="innercolumn">
-<p>{{ $gallery.lead }}</p>
-    <div class="m-all t-1of4 d-1of4">
-    &nbsp;
-    </div>
-    <div class="m-all t-3of4 d-3of4">
-
-    <div id="{{ $gallery.legacy_id }}" data-gallery="{{ $key }}">
-{{ range $gallery.items }}
-{{ partial "gallery/item.html" (dict "dir" $gallery.dir "item" .) }}
+<section class="column"><div class="innercolumn">
+<p>{{ .gallery.lead }}</p>
+<div class="gallery" id="{{ .gallery.legacy_id }}" data-gallery="{{ .key }}">
+{{ range .gallery.items }}
+{{ partial "gallery/item.html" (dict "dir" $.gallery.dir "item" .) }}
 {{ end }}
-    </div><!-- photoSwipes -->
-
-    </div><!-- m-all t-3of4 d-3of4 -->
-</div></div><!-- m-all t-all d-all -->
+</div>
+</div></section>
