@@ -1,11 +1,11 @@
 {{- /*
   1ギャラリー分のセクション。
   引数: key (data/galleries.yaml のキー), gallery (そのギャラリーの定義)
-  id は同居している PhotoSwipe の初期化スクリプトが参照する(整理は別PR)。
+  data-gallery は assets/js/lightbox.js がギャラリーの単位として参照する。
 */ -}}
 <section class="column"><div class="innercolumn">
 <p>{{ .gallery.lead }}</p>
-<div class="gallery" id="{{ .gallery.legacy_id }}" data-gallery="{{ .key }}">
+<div class="gallery" id="gallery-{{ .key }}" data-gallery="{{ .key }}">
 {{ range .gallery.items }}
 {{ partial "gallery/item.html" (dict "dir" $.gallery.dir "item" .) }}
 {{ end }}

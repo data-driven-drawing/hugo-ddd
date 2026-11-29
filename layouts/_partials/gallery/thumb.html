@@ -19,7 +19,7 @@
 {{- end -}}
 {{- $thumb := .Resize $mainSpec -}}
 {{- $alt := .Resize $altSpec -}}
-<picture><source type="{{ $thumb.MediaType.Type }}" srcset="{{ $thumb.RelPermalink }}"><img style="max-width:90%;height:auto;" src="{{ $alt.RelPermalink }}" width="{{ $thumb.Width }}" height="{{ $thumb.Height }}" loading="lazy" decoding="async" alt="" /></picture>
+<picture><source type="{{ $thumb.MediaType.Type }}" srcset="{{ $thumb.RelPermalink }}"><img src="{{ $alt.RelPermalink }}" width="{{ $thumb.Width }}" height="{{ $thumb.Height }}" loading="lazy" decoding="async" alt="" /></picture>
 {{- else -}}
 {{- errorf "gallery/thumb.html: 画像が見つかりません: assets/%s" $path -}}
 {{- end -}}

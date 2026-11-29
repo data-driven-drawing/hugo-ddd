@@ -1,10 +1,7 @@
 # ギャラリーの定義。キーは画面に表示する順
 # (slides, vol1-work, vol2-work, vol5-photo, vol2-photo, vol1-photo)。
-# legacy_id は現行の PhotoSwipe 初期化スクリプト(fire-photoswipe-normal.js)が参照する id。
-# 現行のHTMLどおり、vol1-work と vol2-work、vol2-photo と vol1-photo は同じ id を共有している。
 # dir は assets/ からの相対パスで、<dir>/<file> がフルサイズ画像。サムネイルはここから Hugo の画像処理(gallery/thumb.html)で生成する。
 slides:
-  legacy_id: photoSwipes0
   lead: A few excerpts from the slide used at the workshops.
   dir: data/slide
   items:
@@ -20,7 +17,6 @@ slides:
       caption: "'Writing Without Words' by Stefanie Posavec."
 
 vol1-work:
-  legacy_id: photoSwipes1
   lead: "'draw pictures with using the dataset of weather in Tokyo a month and your own activities.'"
   dir: data/vol1/work
   items:
@@ -36,7 +32,6 @@ vol1-work:
     - file: 10.jpg
 
 vol2-work:
-  legacy_id: photoSwipes1
   lead: "'draw pictures with using the dataset of weather in Tokyo a month and your own activities.'"
   dir: data/vol2/work
   items:
@@ -46,7 +41,6 @@ vol2-work:
     - file: 04.jpg
 
 vol5-photo:
-  legacy_id: photoSwipes5
   lead: "with Women Who Code Tokyo, co-hosted by US Embassy. 'Let's use the magic of data visualization and let your favorite music move!'"
   dir: data/vol5/photo
   items:
@@ -75,7 +69,6 @@ vol5-photo:
     - file: 24.jpg
 
 vol2-photo:
-  legacy_id: photoSwipes2
   lead: workshop held at dots.(shared space in Shibuya, Tokyo)
   dir: data/vol2/photo
   items:
@@ -92,7 +85,6 @@ vol2-photo:
     - file: 11.jpg
 
 vol1-photo:
-  legacy_id: photoSwipes2
   lead: "workshop held at 'Shibuya University (NPO)'."
   dir: data/vol1/photo
   items:
