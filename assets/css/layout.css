@@ -1,0 +1,10 @@
+.column {
+  padding-block: var(--column-pad-block);
+  border-bottom: 1px solid var(--color-rule);
+  background-color: var(--color-bg);
+}
+
+.innercolumn {
+  width: var(--inner-width);
+  margin-inline: auto;
+}

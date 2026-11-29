@@ -1,0 +1,6 @@
+.band { background-color: var(--color-key); }
+.band p {
+  color: var(--color-on-key);
+  font-weight: bold;
+  font-size: 0.8rem;
+}
