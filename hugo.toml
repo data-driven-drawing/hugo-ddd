@@ -6,5 +6,11 @@ disableKinds = ["taxonomy", "term", "rss", "404"]
 [params]
 description = "Drawing a picture of data. By hand. By programming. Forget about typical chart/graph formats for a while, Draw a picture in free expression and free coordinate-system, with using the methods of representation of the visual variables. There may be born new charts/graph from here."
 
-# 画像処理の設定。既定値のまま見出しだけ用意している(画像のWebP化のPRで編集する)。
+# 画像処理の設定。ギャラリーのサムネイル(幅240pxのWebP)の生成に使う。
+# 既存のサムネイル(JPEG/PNG)と見比べ、劣化が分からず総バイト数が減る値を選んでいる。
 [imaging]
+  # lanczos は縮小後の輪郭が既存のサムネイルに近い(既定の box より鮮明)。
+  resampleFilter = "lanczos"
+
+  [imaging.webp]
+    quality = 75

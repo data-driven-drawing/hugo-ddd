@@ -1,11 +1,13 @@
 {{- /*
   サムネイルの <img>。
   引数: dir (assets/ からの相対ディレクトリ), file (ファイル名)
-  サムネイルは <dir>/thumb/<file> にある既存の画像を使う。
+  フルサイズ画像 (assets/<dir>/<file>) から、幅240pxの WebP をビルド時に生成する。
+  画質などの既定値は hugo.toml の [imaging] にある。
 */ -}}
-{{- $path := printf "%s/thumb/%s" .dir .file -}}
+{{- $path := printf "%s/%s" .dir .file -}}
 {{- with resources.Get $path -}}
-<img style="max-width:90%;" src="{{ .RelPermalink }}" alt="" />
+{{- $thumb := .Resize "240x webp" -}}
+<img style="max-width:90%;height:auto;" src="{{ $thumb.RelPermalink }}" width="{{ $thumb.Width }}" height="{{ $thumb.Height }}" loading="lazy" decoding="async" alt="" />
 {{- else -}}
-{{- errorf "gallery/thumb.html: サムネイルが見つかりません: assets/%s" $path -}}
+{{- errorf "gallery/thumb.html: 画像が見つかりません: assets/%s" $path -}}
 {{- end -}}
