@@ -1,6 +1,2 @@
-<script src="/assets/js/jquery-1.8.3.min.js"></script>
-<script src="/assets/photoswipe.min.js"></script>
-<script src="/assets/photoswipe-ui-default.min.js"></script>
-<script src="/assets/fire-photoswipe-normal.js"></script>
-<link href="/assets/photoswipe.css" rel="stylesheet">
-<link href="/assets/default-skin.css" rel="stylesheet">
+{{- $css := slice (resources.Get "vendor/photoswipe/5.4.4/photoswipe.css") (resources.Get "css/lightbox.css") | resources.Concat "css/lightbox.css" | minify | fingerprint "sha384" -}}
+<link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}" crossorigin="anonymous">
