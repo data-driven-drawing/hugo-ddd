@@ -1,0 +1,10 @@
+baseURL = "https://data-driven-drawing.org/"
+locale = "ja-JP"
+title = "data driven drawing."
+disableKinds = ["taxonomy", "term", "rss", "404"]
+
+[params]
+description = "Drawing a picture of data. By hand. By programming. Forget about typical chart/graph formats for a while, Draw a picture in free expression and free coordinate-system, with using the methods of representation of the visual variables. There may be born new charts/graph from here."
+
+# 画像処理の設定。既定値のまま見出しだけ用意している(画像のWebP化のPRで編集する)。
+[imaging]

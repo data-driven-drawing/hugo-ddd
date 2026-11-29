@@ -1,0 +1,11 @@
+{{- /*
+  サムネイルの <img>。
+  引数: dir (assets/ からの相対ディレクトリ), file (ファイル名)
+  サムネイルは <dir>/thumb/<file> にある既存の画像を使う。
+*/ -}}
+{{- $path := printf "%s/thumb/%s" .dir .file -}}
+{{- with resources.Get $path -}}
+<img style="max-width:90%;" src="{{ .RelPermalink }}" alt="" />
+{{- else -}}
+{{- errorf "gallery/thumb.html: サムネイルが見つかりません: assets/%s" $path -}}
+{{- end -}}

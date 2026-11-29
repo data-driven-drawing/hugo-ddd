@@ -1,0 +1,122 @@
+# ギャラリーの定義。キーは画面に表示する順
+# (slides, vol1-work, vol2-work, vol5-photo, vol2-photo, vol1-photo)。
+# legacy_id は現行の PhotoSwipe 初期化スクリプト(fire-photoswipe-normal.js)が参照する id。
+# 現行のHTMLどおり、vol1-work と vol2-work、vol2-photo と vol1-photo は同じ id を共有している。
+# dir は assets/ からの相対パスで、サムネイルは <dir>/thumb/<file> にある。
+slides:
+  legacy_id: photoSwipes0
+  lead: A few excerpts from the slide used at the workshops.
+  dir: data/slide
+  items:
+    - file: 01.png
+      caption: art work by Fumiko Ohkura.
+    - file: 02.png
+      caption: Japanese old constellation.
+    - file: 03.png
+      caption: art work by Sol LeWitt.
+    - file: 04.png
+      caption: Monroe Chair by Arata Isozaki(architect).
+    - file: 05.png
+      caption: "'Writing Without Words' by Stefanie Posavec."
+
+vol1-work:
+  legacy_id: photoSwipes1
+  lead: "'draw pictures with using the dataset of weather in Tokyo a month and your own activities.'"
+  dir: data/vol1/work
+  items:
+    - file: 01.jpg
+    - file: 02.jpg
+    - file: 03.jpg
+    - file: 04.jpg
+    - file: 05.jpg
+    - file: 06.jpg
+    - file: 06.jpg
+    - file: 07.jpg
+    - file: 08.jpg
+    - file: 09.jpg
+    - file: 10.jpg
+
+vol2-work:
+  legacy_id: photoSwipes1
+  lead: "'draw pictures with using the dataset of weather in Tokyo a month and your own activities.'"
+  dir: data/vol2/work
+  items:
+    - file: 01.jpg
+    - file: 02.jpg
+    - file: 03.jpg
+    - file: 04.jpg
+
+vol5-photo:
+  legacy_id: photoSwipes5
+  lead: "with Women Who Code Tokyo, co-hosted by US Embassy. 'Let's use the magic of data visualization and let your favorite music move!'"
+  dir: data/vol5/photo
+  items:
+    - file: 01.jpg
+    - file: 02.jpg
+    - file: 03.jpg
+    - file: 04.jpg
+    - file: 05.jpg
+    - file: 06.jpg
+    - file: 08.jpg
+    - file: 09.jpg
+    - file: 10.jpg
+    - file: 11.jpg
+    - file: 12.jpg
+    - file: 13.jpg
+    - file: 14.jpg
+    - file: 15.jpg
+    - file: 16.jpg
+    - file: 17.jpg
+    - file: 18.jpg
+    - file: 19.jpg
+    - file: 20.jpg
+    - file: 21.jpg
+    - file: 22.jpg
+    - file: 23.jpg
+    - file: 24.jpg
+
+vol2-photo:
+  legacy_id: photoSwipes2
+  lead: workshop held at dots.(shared space in Shibuya, Tokyo)
+  dir: data/vol2/photo
+  items:
+    - file: 01.jpg
+    - file: 02.jpg
+    - file: 03.jpg
+    - file: 04.jpg
+    - file: 05.jpg
+    - file: 06.jpg
+    - file: 07.jpg
+    - file: 08.jpg
+    - file: 09.jpg
+    - file: 10.jpg
+    - file: 11.jpg
+
+vol1-photo:
+  legacy_id: photoSwipes2
+  lead: "workshop held at 'Shibuya University (NPO)'."
+  dir: data/vol1/photo
+  items:
+    - file: 01.jpg
+    - file: 02.jpg
+    - file: 03.jpg
+    - file: 04.jpg
+    - file: 05.jpg
+    - file: 06.jpg
+    - file: 07.jpg
+    - file: 08.jpg
+    - file: 09.jpg
+    - file: 10.jpg
+    - file: 11.jpg
+    - file: 12.jpg
+    - file: 13.jpg
+    - file: 14.jpg
+    - file: 15.jpg
+    - file: 16.jpg
+    - file: 17.jpg
+    - file: 18.jpg
+    - file: 19.jpg
+    - file: 20.jpg
+    - file: 21.jpg
+    - file: 22.jpg
+    - file: 23.jpg
