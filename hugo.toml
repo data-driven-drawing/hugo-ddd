@@ -1,5 +1,5 @@
 baseURL = "https://data-driven-drawing.org/"
-locale = "ja-JP"
+locale = "en"
 title = "data driven drawing."
 disableKinds = ["taxonomy", "term", "rss", "404"]
 
