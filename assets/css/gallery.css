@@ -1,0 +1,28 @@
+.gallery {
+  display: flow-root;
+  padding-top: var(--spacer-line);
+}
+
+.gallery figure {
+  float: left;
+  width: var(--fig-width);
+  margin: 0 var(--fig-gap) 1em 0;
+}
+
+.gallery img {
+  max-width: 90%;
+  height: auto;
+}
+
+.gallery figcaption {
+  font-size: 0.8rem;
+  line-height: 1rem;
+}
+
+@media (min-width: 768px) {
+  .gallery {
+    padding-top: 0;
+    margin-left: 25%;
+    padding-right: var(--gutter);
+  }
+}

@@ -1,0 +1,16 @@
+{{- /*
+  1枚分の <figure>。
+  引数: dir (assets/ からの相対ディレクトリ), item (file と、あれば caption)
+  data-pswp-width / data-pswp-height は画像の実寸から出力する。
+*/ -}}
+{{- $dir := .dir -}}
+{{- $item := .item -}}
+{{- $path := printf "%s/%s" $dir $item.file -}}
+{{- with resources.Get $path -}}
+<figure><a href="{{ .RelPermalink }}" data-pswp-width="{{ .Width }}" data-pswp-height="{{ .Height }}">
+{{ partial "gallery/thumb.html" (dict "dir" $dir "file" $item.file) }}
+</a>{{ with $item.caption }}
+<figcaption>{{ . }}</figcaption>{{ end }}</figure>
+{{- else -}}
+{{- errorf "gallery/item.html: 画像が見つかりません: assets/%s" $path -}}
+{{- end -}}

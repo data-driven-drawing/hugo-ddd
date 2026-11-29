@@ -1,0 +1,31 @@
+.top-title, .top-info { display: flow-root; }
+.top-title { padding-bottom: var(--spacer-line); }
+.top-info { padding-top: var(--spacer-line); }
+
+h1.top {
+  margin: 0.3em 0 0.1em;
+  padding: 0.4rem;
+  font-family: var(--font-title);
+  font-weight: 700;
+  font-size: 6rem;
+  line-height: 5rem;
+}
+
+ul.top {
+  margin: 1em 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.8rem;
+}
+
+.top-icons img { margin-right: 0.6rem; }
+.caution { font-size: 0.6rem; }
+
+@media (min-width: 768px) {
+  .top-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+  .top-grid > * { padding-right: var(--gutter); }
+}

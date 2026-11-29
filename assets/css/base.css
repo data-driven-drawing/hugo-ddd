@@ -1,0 +1,46 @@
+:root {
+  --color-key: #f01d4f;        /* 本文の文字色、赤帯・フッターの背景 */
+  --color-link: #6f7262;
+  --color-link-hover: #57594d;
+  --color-bg: #fff;
+  --color-on-key: #fff;
+  --color-rule: #ddd;
+  --font-base: "Lucida Grande", "Hiragino Kaku Gothic ProN", "ヒラギノ角ゴ ProN W3", Meiryo, "メイリオ", sans-serif;
+  --font-title: "Dancing Script", cursive;
+  --inner-width: 70%;
+  --column-pad-block: 2rem;
+  --gutter: 0.75rem;
+  --spacer-line: 1.5rem;
+  --fig-width: 120px;
+  --fig-gap: 10px;
+  --hover-opacity: 0.6;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-base);
+  font-size: 100%;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  color: var(--color-key);
+  background-color: var(--color-bg);
+}
+
+img { border: 0; }
+figure { margin: 0; }
+
+a, a:visited {
+  color: var(--color-link);
+  -webkit-tap-highlight-color: rgba(0, 0, 0, .3);
+}
+a:hover, a:focus { color: var(--color-link-hover); }
+a:focus { outline: thin dotted; }
+a:hover, a:active { outline: 0; }
+a:hover img, a:focus img, a:active img { opacity: var(--hover-opacity); }

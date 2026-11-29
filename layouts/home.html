@@ -1,0 +1,46 @@
+{{ define "main" }}
+<div class="wrap">
+
+<section class="column">
+  <div class="innercolumn top-grid">
+    <div class="top-title">
+      <h1 class="top">data<br>driven<br>drawing.</h1>
+    </div>
+    <div class="top-info">
+      <ul class="top">
+        <li>vol.5 - [Dec 17th 2015] with Women Who Code Tokyo, co-hosted by US Embassy.</li>
+        <li>vol.4 - [Nov 7th 2015] at Code for Japan Summit.</li>
+        <li>vol.3 - [Oct 30th 2015] Media Lab. at Aalto University in Helsinki, Finland. (lecture only).</li>
+        <li>vol.2 - [Sep 27th 2015] at dots.(shared space in Shibuya, Tokyo)</li>
+        <li>vol.1 - [Jun 20th 2015] with Shibuya University (NPO organization).</li>
+      </ul>
+      <div class="top-icons">{{ with resources.Get "images/img-handdrawn.png" }}<img src="{{ .RelPermalink }}" width="60" height="30" alt="">{{ else }}{{ errorf "home.html: アイコン画像が見つかりません: assets/images/img-handdrawn.png" }}{{ end }}{{ with resources.Get "images/img-processing.png" }}<img src="{{ .RelPermalink }}" width="60" height="30" alt="">{{ else }}{{ errorf "home.html: アイコン画像が見つかりません: assets/images/img-processing.png" }}{{ end }}</div>
+      <p class="caution">we use pens, paper &amp; Processing. I mean d.d.d by p.p.p :-)</p>
+    </div>
+  </div>
+</section>
+
+<section class="column band"><div class="innercolumn">
+  <p>Drawing a picture of data. By hand. By programming.</p>
+  <p>Forget about typical chart/graph formats for a while, Draw a picture in free expression and free coordinate-system, with using the methods of representation of the visual variables. There may be born new charts/graph from here.</p>
+</div></section>
+
+{{ partial "gallery.html" (dict "key" "slides" "gallery" (index hugo.Data.galleries "slides")) }}
+{{ partial "gallery.html" (dict "key" "vol1-work" "gallery" (index hugo.Data.galleries "vol1-work")) }}
+{{ partial "gallery.html" (dict "key" "vol2-work" "gallery" (index hugo.Data.galleries "vol2-work")) }}
+
+<section class="column band"><div class="innercolumn">
+  <p>This is on-going project. It's gonna be developing more.</p>
+  <p>I'm gonna publish a book about data visualization from Japanese publisher (in Japanese) and this project's method is gonna feature on it.</p>
+</div></section>
+
+{{ partial "gallery.html" (dict "key" "vol5-photo" "gallery" (index hugo.Data.galleries "vol5-photo")) }}
+{{ partial "gallery.html" (dict "key" "vol2-photo" "gallery" (index hugo.Data.galleries "vol2-photo")) }}
+{{ partial "gallery.html" (dict "key" "vol1-photo" "gallery" (index hugo.Data.galleries "vol1-photo")) }}
+
+<footer class="column footer"><div class="innercolumn">
+  <p>data driven drawing by Yuichi Yazaki</p>
+</div></footer>
+
+</div>
+{{ end }}
