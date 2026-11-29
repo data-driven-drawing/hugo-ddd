@@ -1,0 +1,19 @@
+{
+  "name": "hugo-ddd-vrt",
+  "version": "1.0.0",
+  "private": true,
+  "description": "data-driven-drawing.org の回帰検証ツール(基準と比較対象を見比べる)",
+  "type": "module",
+  "scripts": {
+    "baseline": "VRT_MODE=baseline playwright test tests/visual.spec.mjs --trace off",
+    "test": "playwright test --trace off",
+    "test:visual": "playwright test tests/visual.spec.mjs --trace off",
+    "test:content": "playwright test tests/content.spec.mjs --trace off",
+    "test:layout": "playwright test tests/layout.spec.mjs --trace off",
+    "test:lightbox": "playwright test tests/lightbox.spec.mjs --trace off",
+    "test:links": "playwright test tests/links.spec.mjs --trace off"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0"
+  }
+}
