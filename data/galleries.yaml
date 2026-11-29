@@ -2,7 +2,7 @@
 # (slides, vol1-work, vol2-work, vol5-photo, vol2-photo, vol1-photo)。
 # legacy_id は現行の PhotoSwipe 初期化スクリプト(fire-photoswipe-normal.js)が参照する id。
 # 現行のHTMLどおり、vol1-work と vol2-work、vol2-photo と vol1-photo は同じ id を共有している。
-# dir は assets/ からの相対パスで、サムネイルは <dir>/thumb/<file> にある。
+# dir は assets/ からの相対パスで、<dir>/<file> がフルサイズ画像。サムネイルはここから Hugo の画像処理(gallery/thumb.html)で生成する。
 slides:
   legacy_id: photoSwipes0
   lead: A few excerpts from the slide used at the workshops.

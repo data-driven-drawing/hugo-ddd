@@ -6,11 +6,21 @@ disableKinds = ["taxonomy", "term", "rss", "404"]
 [params]
 description = "Drawing a picture of data. By hand. By programming. Forget about typical chart/graph formats for a while, Draw a picture in free expression and free coordinate-system, with using the methods of representation of the visual variables. There may be born new charts/graph from here."
 
-# 画像処理の設定。ギャラリーのサムネイル(幅240pxのWebP)の生成に使う。
-# 既存のサムネイル(JPEG/PNG)と見比べ、劣化が分からず総バイト数が減る値を選んでいる。
+# 画像処理の設定。ギャラリーのサムネイル(幅240px)の生成に使う。
+# 形式は gallery/thumb.html で元画像の種類ごとに分けている(図版は可逆WebP、写真はAVIF)。
+# 以前の手作りのサムネイル(JPEG/PNG)と色の再現を比べて選んでいる。
 [imaging]
   # lanczos は縮小後の輪郭が既存のサムネイルに近い(既定の box より鮮明)。
   resampleFilter = "lanczos"
 
+  # 写真(JPEG)のサムネイル。
+  [imaging.avif]
+    quality = 60
+    # icon は色差を間引かない 4:4:4 で書き出す(photo / picture は 4:2:0)。
+    hint = "icon"
+    # 既定の 10 では同じ quality で PSNR が下がる。6 でビルドは約 30 秒。
+    encoderSpeed = 6
+
+  # 図版(PNG)のサムネイル。可逆なので quality と hint は使わない。
   [imaging.webp]
-    quality = 75
+    method = 6
