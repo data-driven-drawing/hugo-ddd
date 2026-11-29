@@ -7,7 +7,7 @@ disableKinds = ["taxonomy", "term", "rss", "404"]
 description = "Drawing a picture of data. By hand. By programming. Forget about typical chart/graph formats for a while, Draw a picture in free expression and free coordinate-system, with using the methods of representation of the visual variables. There may be born new charts/graph from here."
 
 # 画像処理の設定。ギャラリーのサムネイル(幅240px)の生成に使う。
-# 形式は gallery/thumb.html で元画像の種類ごとに分けている(図版は可逆WebP、写真はAVIF)。
+# 形式は gallery/thumb.html で元画像の種類ごとに分けている(図版は可逆WebP、写真はAVIF。代替はPNG / JPEG)。
 # 以前の手作りのサムネイル(JPEG/PNG)と色の再現を比べて選んでいる。
 [imaging]
   # lanczos は縮小後の輪郭が既存のサムネイルに近い(既定の box より鮮明)。
@@ -24,3 +24,9 @@ description = "Drawing a picture of data. By hand. By programming. Forget about 
   # 図版(PNG)のサムネイル。可逆なので quality と hint は使わない。
   [imaging.webp]
     method = 6
+
+  # AVIF / WebP に対応しないブラウザ向けの代替画像(写真は JPEG、図版は PNG)。
+  # 取得するのは対応しないブラウザだけなので、バイト数より見た目を優先する。
+  # HugoのJPEGは 4:2:0 固定のため、95 まで上げても写真の赤い画素は参照の7割程度になる。
+  [imaging.jpeg]
+    quality = 95

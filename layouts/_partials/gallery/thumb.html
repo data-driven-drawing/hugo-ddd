@@ -1,18 +1,25 @@
 {{- /*
-  サムネイルの <img>。
+  サムネイルの <picture>。
   引数: dir (assets/ からの相対ディレクトリ), file (ファイル名)
   フルサイズ画像 (assets/<dir>/<file>) から、幅240pxのサムネイルをビルド時に生成する。
   画質などの既定値は hugo.toml の [imaging] にある。形式は元画像の種類で分ける。
-  - 図版 (PNG): 可逆 (lossless) の WebP。細い線や小さな色の印を残すため。
-  - 写真 (JPEG): AVIF。hint が icon のとき 4:4:4 で書き出し、色差を間引かない。
-    WebP は常に 4:2:0 で、赤など彩度の高い細部が淡くなる。
+  - 図版 (PNG): <source> は可逆 (lossless) の WebP。細い線や小さな色の印を残すため。代替は PNG。
+  - 写真 (JPEG): <source> は AVIF。hint が icon のとき 4:4:4 で書き出し、色差を間引かない。
+    WebP は常に 4:2:0 で、赤など彩度の高い細部が淡くなる。代替は JPEG。
+  AVIF / WebP に対応しないブラウザは <source> を使わず、<img> の代替画像 (JPEG / PNG) を取得する。
+  <picture>・<source>・<img> の間に空白を入れると、インライン要素の隙間として表示が変わるため入れない。
 */ -}}
 {{- $path := printf "%s/%s" .dir .file -}}
 {{- with resources.Get $path -}}
-{{- $spec := "240x avif" -}}
-{{- if eq .MediaType.SubType "png" -}}{{- $spec = "240x webp lossless" -}}{{- end -}}
-{{- $thumb := .Resize $spec -}}
-<img style="max-width:90%;height:auto;" src="{{ $thumb.RelPermalink }}" width="{{ $thumb.Width }}" height="{{ $thumb.Height }}" loading="lazy" decoding="async" alt="" />
+{{- $mainSpec := "240x avif" -}}
+{{- $altSpec := "240x jpeg" -}}
+{{- if eq .MediaType.SubType "png" -}}
+{{- $mainSpec = "240x webp lossless" -}}
+{{- $altSpec = "240x png" -}}
+{{- end -}}
+{{- $thumb := .Resize $mainSpec -}}
+{{- $alt := .Resize $altSpec -}}
+<picture><source type="{{ $thumb.MediaType.Type }}" srcset="{{ $thumb.RelPermalink }}"><img style="max-width:90%;height:auto;" src="{{ $alt.RelPermalink }}" width="{{ $thumb.Width }}" height="{{ $thumb.Height }}" loading="lazy" decoding="async" alt="" /></picture>
 {{- else -}}
 {{- errorf "gallery/thumb.html: 画像が見つかりません: assets/%s" $path -}}
 {{- end -}}
