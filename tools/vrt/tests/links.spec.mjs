@@ -1,6 +1,6 @@
 // links: リンク切れがないか(比較対象に対して実行する)。同一オリジンのみ検査する。
 import { test, expect } from '@playwright/test';
-import { need } from '../lib/env.mjs';
+import { need, headExpect } from '../lib/env.mjs';
 import { openPage } from '../lib/page.mjs';
 
 const CONCURRENCY = 8;
@@ -79,6 +79,8 @@ test('links: a[href]・img[src]・link[href]・script[src] がすべて 200 を�
 });
 
 test('links: manifest に書かれた同一オリジンのアイコンがすべて 200 を返す', async ({ browser }) => {
+  // manifest を意図して外す PR は VRT_EXPECT_MANIFEST=absent で、この検査を行わない(外れていることは head の検査が確かめる)
+  test.skip(headExpect.manifest === 'absent', 'VRT_EXPECT_MANIFEST=absent のためスキップ');
   const { page, context, close } = await openPage(browser, need('target'), { width: 1440 });
   try {
     const manifestUrl = await page.evaluate(() => document.querySelector('link[rel~="manifest"]')?.href ?? null);

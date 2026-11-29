@@ -66,6 +66,70 @@ export const pixelThreshold = num('VRT_PIXEL_THRESHOLD', 0.1);
 export const bboxTolerance = num('VRT_BBOX_TOLERANCE', 0);
 export const chromiumPath = env('VRT_CHROMIUM_PATH');
 
+/**
+ * lightbox で、表示中の画像の縦横比(表示サイズ)と実寸(naturalWidth / naturalHeight)の比の
+ * 食い違いの許容割合。既定 0.02(= 2%)。`off` で縦横比の検査を行わない。
+ */
+export const aspectTolerance = (() => {
+  const raw = env('VRT_ASPECT_TOLERANCE');
+  if (raw === undefined) return 0.02;
+  if (['off', 'none'].includes(raw.toLowerCase())) return null;
+  return num('VRT_ASPECT_TOLERANCE', 0.02);
+})();
+
+/**
+ * lightbox で確認する枚数(各ギャラリー)。先頭から N 枚。既定 4。`all` で全枚数。
+ * これとは別に、各ギャラリーの最後の1枚と、縦長の画像(最初の1枚)を必ず確認する。
+ */
+export const lightboxSamples = (() => {
+  const raw = env('VRT_LIGHTBOX_SAMPLES');
+  if (raw === undefined) return 4;
+  if (raw.toLowerCase() === 'all') return Infinity;
+  const n = Number(raw);
+  if (!Number.isInteger(n) || n < 1) {
+    throw new Error(`VRT_LIGHTBOX_SAMPLES は 1 以上の整数か all で指定してください(指定値: ${raw})`);
+  }
+  return n;
+})();
+
+/** content の innerText 比較で、空白(U+00A0 を含む)をすべて取り除いてから比べる。 */
+export const ignoreWhitespace = bool('VRT_IGNORE_WHITESPACE', false);
+
+/** 本番ドメイン。head の URL 検査で、これらの絶対 URL は比較対象のオリジンに読み替える。 */
+export const productionHosts = (env('VRT_PRODUCTION_HOSTS') ?? 'data-driven-drawing.org,www.data-driven-drawing.org')
+  .split(',')
+  .map((s) => s.trim().toLowerCase())
+  .filter(Boolean);
+
+/**
+ * head の検査(tests/head.spec.mjs)。
+ *   VRT_HEAD_COMPARE=0       基準との突き合わせを無効にする(head を意図して変える PR 用。既定 1)
+ *   VRT_EXPECT_LANG          <html lang> の期待値
+ *   VRT_EXPECT_TITLE         <title> の期待値
+ *   VRT_EXPECT_HEAD_PRESENT  head にあるべき要素の CSS セレクタ(`;` 区切り)
+ *   VRT_EXPECT_HEAD_ABSENT   head にあってはならない要素の CSS セレクタ(`;` 区切り)
+ *   VRT_EXPECT_MANIFEST      present | absent | manifest のパス(例 manifest.webmanifest)
+ */
+const list = (name, sep) =>
+  (env(name) ?? '')
+    .split(sep)
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+export const headExpect = {
+  compare: bool('VRT_HEAD_COMPARE', true),
+  lang: env('VRT_EXPECT_LANG') ?? null,
+  title: process.env.VRT_EXPECT_TITLE !== undefined && process.env.VRT_EXPECT_TITLE.trim() !== '' ? process.env.VRT_EXPECT_TITLE : null,
+  present: list('VRT_EXPECT_HEAD_PRESENT', ';'),
+  absent: list('VRT_EXPECT_HEAD_ABSENT', ';'),
+  manifest: (() => {
+    const raw = env('VRT_EXPECT_MANIFEST');
+    if (raw === undefined) return null;
+    if (['present', 'absent'].includes(raw.toLowerCase())) return raw.toLowerCase();
+    return raw;
+  })(),
+};
+
 /** "5,11,4,23,11,23" 形式。未指定なら null。 */
 export const expectFigures = (() => {
   const raw = env('VRT_EXPECT_FIGURES');

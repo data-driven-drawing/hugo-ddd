@@ -139,14 +139,29 @@ async function settle(page, { disableAnimations }) {
   await page.waitForLoadState('networkidle', { timeout: 10000 }).catch(() => {});
 }
 
+/** 画像の識別名: ファイル名から拡張子と Hugo の `_hu_<ハッシュ>` を除いたもの(例 thumb/01.jpg → 01、01_hu_ab12.webp → 01)。 */
+export function imageId(src) {
+  if (!src) return null;
+  let name;
+  try {
+    name = decodeURIComponent(new URL(src, 'http://x/').pathname.split('/').pop() ?? '');
+  } catch {
+    name = String(src).split(/[?#]/)[0].split('/').pop() ?? '';
+  }
+  return name.replace(/\.[^.]*$/, '').replace(/_hu_[0-9a-zA-Z]+$/, '');
+}
+
 /**
  * ギャラリー = figure の親要素。文書順にまとめる(ID の重複や data-gallery 属性に依存しない)。
- * 戻り値: [{ figures: [{ index, href, hrefAttr, thumb, caption }] }]
- *   index  文書全体の figure の通し番号(page.locator('figure').nth(index) に使う)
- *   caption  figcaption の文字列(空白を詰めたもの)。figcaption がなければ null
+ * 戻り値: [{ figures: [{ index, href, hrefAttr, linkPath, thumb, thumbId, portrait, caption }] }]
+ *   index     文書全体の figure の通し番号(page.locator('figure').nth(index) に使う)
+ *   linkPath  リンク先のパス(オリジンを除く。相対・ルートからの絶対の表記の違いは出ない)
+ *   thumbId   サムネイルの識別名(imageId)
+ *   portrait  サムネイルの実寸が縦長なら true(読み込めていなければ null)
+ *   caption   figcaption の文字列(空白を詰めたもの)。figcaption がなければ null
  */
-export function readGalleries(page) {
-  return page.evaluate(() => {
+export async function readGalleries(page) {
+  const raw = await page.evaluate(() => {
     const norm = (s) => (s ?? '').replace(/\s+/g, ' ').trim();
     const groups = new Map();
     [...document.querySelectorAll('figure')].forEach((fig, index) => {
@@ -159,12 +174,35 @@ export function readGalleries(page) {
         index,
         href: a ? a.href : null,
         hrefAttr: a ? a.getAttribute('href') : null,
+        linkPath: a ? new URL(a.href).pathname + new URL(a.href).search : null,
         thumb: img ? img.getAttribute('src') : null,
+        portrait: img && img.naturalWidth > 0 ? img.naturalHeight > img.naturalWidth : null,
         caption: cap ? norm(cap.textContent) : null,
       });
     });
     return [...groups.values()].map((figures) => ({ figures }));
   });
+  for (const g of raw) for (const f of g.figures) f.thumbId = imageId(f.thumb);
+  return raw;
+}
+
+/** figure の外にある img の識別名(文書順)。タイトル横のアイコンなど。 */
+export async function readOutsideImages(page) {
+  const srcs = await page.evaluate(() =>
+    [...document.querySelectorAll('img')].filter((img) => !img.closest('figure')).map((img) => img.getAttribute('src'))
+  );
+  return srcs.map(imageId);
+}
+
+/** 並び a が、並び b から一部を取り除いたもの(順序を保った部分列)かどうか。 */
+export function isSubsequence(a, b, same = (x, y) => x === y) {
+  let j = 0;
+  for (const x of a) {
+    while (j < b.length && !same(x, b[j])) j++;
+    if (j === b.length) return false;
+    j++;
+  }
+  return true;
 }
 
 export const LAYOUT_SELECTORS = ['h1', 'li', 'p', 'figure', 'figure img', 'figcaption'];
@@ -193,4 +231,24 @@ export function readBoxes(page) {
     }
     return out;
   }, LAYOUT_SELECTORS);
+}
+
+/** head の生の内容を読む。要約は lib/head.mjs が作る。 */
+export function readHead(page) {
+  return page.evaluate(() => ({
+    pageUrl: location.href,
+    lang: document.documentElement.getAttribute('lang'),
+    title: document.title,
+    metas: [...document.head.querySelectorAll('meta')].map((m) => ({
+      name: m.getAttribute('name'),
+      property: m.getAttribute('property'),
+      httpEquiv: m.getAttribute('http-equiv'),
+      charset: m.getAttribute('charset'),
+      content: m.getAttribute('content'),
+    })),
+    links: [...document.head.querySelectorAll('link')].map((l) => ({
+      rel: l.getAttribute('rel'),
+      href: l.getAttribute('href'),
+    })),
+  }));
 }

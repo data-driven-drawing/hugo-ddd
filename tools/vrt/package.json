@@ -11,9 +11,13 @@
     "test:content": "playwright test tests/content.spec.mjs --trace off",
     "test:layout": "playwright test tests/layout.spec.mjs --trace off",
     "test:lightbox": "playwright test tests/lightbox.spec.mjs --trace off",
-    "test:links": "playwright test tests/links.spec.mjs --trace off"
+    "test:links": "playwright test tests/links.spec.mjs --trace off",
+    "test:head": "playwright test tests/head.spec.mjs --trace off"
   },
   "devDependencies": {
     "@playwright/test": "1.63.0"
+  },
+  "engines": {
+    "node": ">=22"
   }
 }
