@@ -1,0 +1,19 @@
+/* PhotoSwipe v5 のキャプション(v4 の既定スキンに近い見た目) */
+.pswp__custom-caption {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  width: calc(100% - 32px);
+  max-width: 420px;
+  padding: 10px 20px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.5);
+  color: #ccc;
+  font-size: 13px;
+  line-height: 20px;
+  text-align: center;
+}
+.pswp__custom-caption[hidden] {
+  display: none;
+}
