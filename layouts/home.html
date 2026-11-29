@@ -14,7 +14,7 @@
         <li>vol.2 - [Sep 27th 2015] at dots.(shared space in Shibuya, Tokyo)</li>
         <li>vol.1 - [Jun 20th 2015] with Shibuya University (NPO organization).</li>
       </ul>
-      <div class="top-icons">{{ with resources.Get "images/img-handdrawn.png" }}<img src="{{ .RelPermalink }}" width="60" height="30" alt="">{{ end }}{{ with resources.Get "images/img-processing.png" }}<img src="{{ .RelPermalink }}" width="60" height="30" alt="">{{ end }}</div>
+      <div class="top-icons">{{ with resources.Get "images/img-handdrawn.png" }}<img src="{{ .RelPermalink }}" width="60" height="30" alt="">{{ else }}{{ errorf "home.html: アイコン画像が見つかりません: assets/images/img-handdrawn.png" }}{{ end }}{{ with resources.Get "images/img-processing.png" }}<img src="{{ .RelPermalink }}" width="60" height="30" alt="">{{ else }}{{ errorf "home.html: アイコン画像が見つかりません: assets/images/img-processing.png" }}{{ end }}</div>
       <p class="caution">we use pens, paper &amp; Processing. I mean d.d.d by p.p.p :-)</p>
     </div>
   </div>
