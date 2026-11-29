@@ -4,3 +4,16 @@ publish = "public"
 
 [build.environment]
 HUGO_VERSION = "0.170.1"
+
+# fingerprint 付き(ファイル名にハッシュが入る)アセットは、内容が変わると URL も変わる。
+# 長期間キャッシュしてよいので immutable を付ける。
+# HTML やハッシュの入らないファイル(画像など)は対象にしない。
+[[headers]]
+  for = "/css/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/js/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
